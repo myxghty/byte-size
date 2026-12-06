@@ -1,5 +1,5 @@
 # Byte-sized trivia
-Byte-sized trivia is a trivia game based around tech, 10 questions 15 seconds for each question with streaks and a leaderboard. Think you know tech? try the byte-sized trivia and climbs the leaderboard
+[Byte-sized trivia](https://byte-size-pi.vercel.app/) is a trivia game based around tech, 10 questions 15 seconds for each question with streaks and a leaderboard. Think you know tech? try the byte-sized trivia and climbs the leaderboard
 
 ## How it works
 The page is HTML, CSS and JavaScript. A Flask server runs the game and the questions, games, scores and the leaderboard are kept in a Supabase database.
@@ -30,7 +30,7 @@ The URL ends at `.supabase.co`, with nothing after it.
  
 Start it:
 ```bash
-python api/index.py
+python app.py
 ```
 Then open http://localhost:5000.
  
@@ -40,4 +40,7 @@ Then open http://localhost:5000.
 3. Deploy. `vercel.json` sends every request to the Flask app.
  
 
- 
+ ## AI Disclosure
+ AI was used in assisting the making of graphics of the quiz, animations, deployment and leaderboard
+
+ Made by [Shesanth M](https://github.com/myxghty)
