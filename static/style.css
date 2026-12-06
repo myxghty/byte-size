@@ -1,0 +1,408 @@
+/* ---- Colours: flat, no gradients ---- */
+:root {
+  --paper: #fdf6e3; 
+  --ink: #111111;
+  --white: #ffffff;
+  --coral: #ff6b6b;
+  --sky: #4dabf7;
+  --sun: #ffd43b;
+  --mint: #38d9a9;
+  --right: #38d9a9;
+  --wrong: #ff6b6b;
+  --edge: 3px solid var(--ink);
+  --shadow: 4px 4px 0 var(--ink);
+}
+
+* { box-sizing: border-box; }
+
+/* "hidden" must always win, even over display: flex/grid set below */
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: var(--paper);
+  /* dotted paper */
+  background-image: radial-gradient(rgba(17, 17, 17, 0.12) 1.5px, transparent 1.5px);
+  background-size: 22px 22px;
+  color: var(--ink);
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-weight: 500;
+  overflow-x: hidden;
+  padding: 24px 0;
+}
+
+.mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
+
+/* ---- Every button: outlined, hard shadow, presses "into" the page ---- */
+button {
+  font-family: inherit;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--sun);
+  border: var(--edge);
+  border-radius: 10px;
+  padding: 13px 34px;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+button:hover:not(:disabled) { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--ink); }
+button:active:not(:disabled) { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--ink); }
+
+/* Loading: hide the label, show a spinning circle in its place */
+button.loading { position: relative; color: transparent; cursor: wait; }
+button.loading::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 20px;
+  height: 20px;
+  border: 3px solid var(--ink);
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---- Floating code symbols ---- */
+.bg-code { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.glyph {
+  position: absolute;
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 800;
+  font-size: 120px;
+  color: rgba(17, 17, 17, 0.06);
+  animation: drift 16s ease-in-out infinite alternate;
+}
+.g1 { top: 4%; left: 5%; }
+.g2 { top: 60%; left: 2%; animation-duration: 20s; }
+.g3 { top: 10%; right: 4%; animation-duration: 18s; }
+.g4 { bottom: 4%; right: 10%; animation-duration: 22s; }
+.g5 { bottom: 8%; left: 40%; animation-duration: 14s; }
+@keyframes drift { to { transform: translate(30px, 24px) rotate(10deg); } }
+
+/* ---- Screens ---- */
+.screen { display: none; width: min(860px, 94vw); text-align: center; }
+.screen.active { display: block; animation: screenIn 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes screenIn { from { opacity: 0; transform: translateY(16px); } }
+
+h1 { font-size: 2.7rem; font-weight: 700; margin: 18px 0 8px; }
+.highlight {
+  background: var(--sun);
+  border: var(--edge);
+  border-radius: 8px;
+  padding: 0 10px;
+  box-shadow: 4px 4px 0 var(--ink);
+  display: inline-block;
+  transform: rotate(-2deg);
+}
+.sub { line-height: 1.6; }
+
+/* Start screen logo: four bracket tiles */
+.logo-tiles {
+  display: inline-grid;
+  grid-template-columns: repeat(2, 64px);
+  gap: 10px;
+  animation: bob 2.6s ease-in-out infinite;
+}
+.tile {
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border: var(--edge);
+  border-radius: 8px;
+  box-shadow: 3px 3px 0 var(--ink);
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 800;
+}
+@keyframes bob { 50% { transform: translateY(-6px) rotate(-2deg); } }
+
+.coral { background: var(--coral); }
+.sky { background: var(--sky); }
+.sun { background: var(--sun); }
+.mint { background: var(--mint); }
+
+/* ---- Top bar ---- */
+.top { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 16px; }
+.pill {
+  background: var(--white);
+  border: var(--edge);
+  border-radius: 999px;
+  padding: 7px 16px;
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 800;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.score-wrap { position: relative; }
+
+#streak { transition: background 0.2s; }
+#streak.hot { background: var(--sun); }
+#streak.bump { animation: bump 0.4s; }
+@keyframes bump { 40% { transform: scale(1.3) rotate(-4deg); } }
+
+.points-pop {
+  position: absolute;
+  right: 8px;
+  top: -8px;
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 800;
+  color: var(--ink);
+  background: var(--mint);
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  padding: 0 6px;
+  pointer-events: none;
+  animation: floatUp 1s ease-out forwards;
+}
+@keyframes floatUp { to { transform: translateY(-34px); opacity: 0; } }
+
+/* ---- Question ---- */
+.question-card {
+  background: var(--white);
+  border: var(--edge);
+  border-radius: 12px;
+  padding: 20px 24px;
+  box-shadow: var(--shadow);
+}
+#question { margin: 0; font-size: 1.6rem; font-weight: 700; line-height: 1.3; }
+#question.in { animation: popIn 0.35s both; }
+@keyframes popIn { from { opacity: 0; transform: scale(0.94); } }
+
+/* ---- Timer: square number + bar ---- */
+.timer-row { display: flex; align-items: center; gap: 14px; margin: 20px 0; }
+#timeLeft {
+  flex: none;
+  width: 58px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  background: var(--white);
+  border: var(--edge);
+  border-radius: 12px;
+  box-shadow: 3px 3px 0 var(--ink);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+#timeLeft { transition: background 0.3s; }
+#timeLeft.low { background: var(--wrong); }
+#timeLeft.beat { animation: beat 0.45s ease-out; }
+@keyframes beat { from { transform: scale(1.18); } }
+
+.timer {
+  flex: 1;
+  height: 18px;
+  background: var(--white);
+  border: var(--edge);
+  border-radius: 999px;
+  overflow: hidden;
+}
+#timerBar { height: 100%; width: 100%; background: var(--mint); border-right: var(--edge); transition: background 0.3s; }
+#timerBar.low { background: var(--wrong); }
+#answers { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+#answers button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 86px;
+  padding: 14px 16px;
+  font-size: 1.12rem;
+  text-align: left;
+  animation: tileIn 0.35s both;
+  animation-delay: calc(var(--i) * 70ms);
+}
+#answers button:nth-child(1) { background: var(--coral); }
+#answers button:nth-child(2) { background: var(--sky); }
+#answers button:nth-child(3) { background: var(--sun); }
+#answers button:nth-child(4) { background: var(--mint); }
+
+.icon {
+  flex: none;
+  width: 52px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  background: var(--white);
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 800;
+}
+.mark {
+  margin-left: auto;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  background: var(--white);
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  font-weight: 800;
+}
+
+#answers button:disabled { cursor: default; }
+#answers button.dim { opacity: 0.35; transition: opacity 0.25s; }
+#answers button.picked { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--ink); }
+#answers button.waiting::after {
+  content: "";
+  margin-left: auto;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border: 3px solid var(--ink);
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+#answers button.right { animation: pop 0.4s; }
+#answers button.wrong { animation: pop 0.4s; }
+#answers button.right .mark { background: var(--mint); }
+#answers button.wrong .mark { background: var(--coral); }
+
+@keyframes tileIn { from { opacity: 0; transform: translateY(16px); } }
+@keyframes pop { 50% { transform: scale(1.03); } }
+
+/* ---- Result: banner + fact ---- */
+#result { margin-top: 22px; }
+#result:not([hidden]) { animation: slideUp 0.35s both; }
+@keyframes slideUp { from { opacity: 0; transform: translateY(20px); } }
+
+#banner {
+  display: inline-block;
+  padding: 10px 26px;
+  border: var(--edge);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+#banner.good { background: var(--right); }
+#banner.bad { background: var(--wrong); }
+
+#fact {
+  background: var(--white);
+  border: 2px dashed var(--ink);
+  border-radius: 10px;
+  padding: 12px 16px;
+  line-height: 1.5;
+  margin: 18px auto;
+  max-width: 620px;
+}
+
+/* ---- End screen ---- */
+.final-card {
+  display: inline-block;
+  background: var(--sun);
+  border: var(--edge);
+  border-radius: 14px;
+  box-shadow: 7px 7px 0 var(--ink);
+  padding: 16px 48px;
+  margin: 12px 0;
+  animation: popIn 0.5s 0.1s both;
+}
+.big { font-family: "JetBrains Mono", monospace; font-size: 3.6rem; font-weight: 800; margin: 0; }
+.label { margin: 0; font-weight: 700; }
+
+.confetti {
+  position: fixed;
+  top: -16px;
+  width: 10px;
+  height: 14px;
+  border: 2px solid var(--ink);
+  border-radius: 2px;
+  z-index: 10;
+  pointer-events: none;
+  animation: fall linear forwards;
+}
+@keyframes fall { to { transform: translate(var(--drift), 105vh) rotate(720deg); } }
+
+/* ---- Save-your-score form ---- */
+.save-form { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 18px 0 6px; }
+.save-form input {
+  font: inherit;
+  font-size: 1.1rem;
+  padding: 12px 16px;
+  width: min(280px, 80vw);
+  background: var(--white);
+  border: var(--edge);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  outline: none;
+}
+.save-form input:focus { box-shadow: 4px 4px 0 var(--sky); }
+.save-msg { min-height: 1.5em; font-weight: 700; }
+.save-msg.good { color: #0b7a57; }
+.save-msg.bad { color: #c92a2a; }
+
+/* ---- Leaderboard list ---- */
+.board-card {
+  background: var(--white);
+  border: var(--edge);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  padding: 14px 18px;
+  margin: 14px auto 18px;
+  max-width: 520px;
+  text-align: left;
+}
+.board-card h3 { margin: 4px 0 10px; text-align: center; }
+.board { list-style: none; margin: 0; padding: 0; }
+.board li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 10px;
+  border-bottom: 2px dashed rgba(17, 17, 17, 0.15);
+  animation: tileIn 0.3s both;
+  animation-delay: calc(var(--i) * 50ms);
+}
+.board li:last-child { border-bottom: none; }
+.board .rank {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 800;
+}
+.board li:nth-child(1) .rank { background: var(--sun); }
+.board li:nth-child(2) .rank { background: var(--sky); }
+.board li:nth-child(3) .rank { background: var(--coral); }
+.board .name { flex: 1; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.board .pts { font-family: "JetBrains Mono", monospace; font-weight: 800; }
+.board li.me { background: var(--mint); border-radius: 10px; }
+.board .empty { justify-content: center; opacity: 0.6; }
+
+/* ---- White buttons, and Start + Leaderboard stacked under each other ---- */
+button.secondary { background: var(--white); }
+.stack { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-top: 8px; }
+.stack button { min-width: 230px; }
+
+/* ---- "Made by" line on the last page ---- */
+.made-by { margin-top: 26px; font-family: "JetBrains Mono", monospace; font-size: 0.95rem; opacity: 0.75; }
+.made-by a { color: var(--ink); font-weight: 800; text-decoration-thickness: 2px; }
+.made-by a:hover { background: var(--sun); }
+
+/* ---- Phones: one column of tiles ---- */
+@media (max-width: 560px) {
+  #answers { grid-template-columns: 1fr; gap: 12px; }
+  #answers button { min-height: 62px; }
+  #question { font-size: 1.25rem; }
+  h1 { font-size: 2rem; }
+  .glyph { font-size: 80px; }
+}
+
+/* ---- People who turn off animations in their system settings ---- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

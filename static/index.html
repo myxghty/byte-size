@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Byte-Sized Trivia</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Faint code symbols floating in the background -->
+  <div class="bg-code">
+    <span class="glyph g1">{ }</span>
+    <span class="glyph g2">01</span>
+    <span class="glyph g3">&lt;/&gt;</span>
+    <span class="glyph g4">[ ]</span>
+    <span class="glyph g5">;</span>
+  </div>
+
+  <!-- Start screen -->
+  <div id="start" class="screen active">
+    <div class="logo-tiles">
+      <span class="tile coral">{ }</span><span class="tile sky">[ ]</span>
+      <span class="tile sun">( )</span><span class="tile mint">&lt; &gt;</span>
+    </div>
+    <h1><span class="highlight">Byte-Sized</span> Trivia</h1>
+    <p class="sub">10 tech questions · 15 seconds each<br>Answer fast and keep your streak! 🔥</p>
+    <div class="stack">
+      <button id="startBtn">Start</button>
+      <button class="secondary" data-go="board">🏆 Leaderboard</button>
+    </div>
+  </div>
+
+  <!-- Game screen -->
+  <div id="game" class="screen">
+    <div class="top">
+      <span class="pill" id="qNum">1 / 10</span>
+      <span class="pill" id="streak">🔥 0</span>
+      <span class="pill score-wrap"><span id="score">0 pts</span></span>
+    </div>
+
+    <div class="question-card">
+      <h2 id="question"></h2>
+    </div>
+
+    <div class="timer-row">
+      <div id="timeLeft">15</div>
+      <div class="timer"><div id="timerBar"></div></div>
+    </div>
+
+    <div id="answers"></div>
+
+    <div id="result" hidden>
+      <div id="banner"></div>
+      <p id="fact"></p>
+      <button id="nextBtn">Next →</button>
+    </div>
+  </div>
+
+  <!-- End screen -->
+  <div id="end" class="screen">
+    <h1>Game over!</h1>
+    <div class="final-card">
+      <p class="big"><span id="finalScore">0</span></p>
+      <p class="label">points</p>
+    </div>
+    <p id="finalStats" class="sub"></p>
+
+    <form id="saveForm" class="save-form">
+      <input id="nameInput" maxlength="20" placeholder="Your name" autocomplete="nickname" required>
+      <button type="submit" id="saveBtn">Save score</button>
+    </form>
+    <p id="saveMsg" class="save-msg"></p>
+
+    <div class="board-card">
+      <h3>🏆 Top 10</h3>
+      <ol id="endBoard" class="board"></ol>
+    </div>
+
+    <button id="againBtn">Play again</button>
+
+    <p class="made-by">Made by <a href="https://github.com/myxghty" target="_blank" rel="noopener">myxghty</a></p>
+  </div>
+
+  <!-- Leaderboard screen -->
+  <div id="board" class="screen">
+    <h1>🏆 Leaderboard</h1>
+    <div class="board-card">
+      <ol id="fullBoard" class="board"></ol>
+    </div>
+    <button class="secondary" data-go="start">← Back</button>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
