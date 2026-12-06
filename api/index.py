@@ -11,19 +11,27 @@ from supabase import create_client
 
 load_dotenv()  # reads .env on your computer (on Vercel the keys come from its settings)
 
-STATIC = os.path.join(os.path.dirname(__file__), "..", "static")
+# The page, CSS and JS live in public/. On Vercel, Vercel serves that folder
+# itself; Flask only serves it when you run the app on your own computer.
+STATIC = os.path.join(os.path.dirname(__file__), "..", "public")
 app = Flask(__name__, static_folder=STATIC, static_url_path="")
 
 db = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_KEY"])
 
-time_limit = 15
+QUESTIONS_PER_GAME = 10
+TIME_LIMIT = 15   # seconds per question
+GRACE = 1.5       # extra seconds allowed for slow internet
+
 
 def now():
     """The current time in UTC, in a format Supabase understands."""
     return datetime.now(timezone.utc).isoformat()
 
 
-
+# ---- Question cache ----
+# Every click used to ask Supabase for the question again (a slow round trip).
+# The questions hardly ever change, so the server keeps a copy in memory
+# and only re-downloads them every few minutes.
 CACHE_SECONDS = 300
 _cache = {"at": 0.0, "questions": {}}
 
@@ -54,7 +62,7 @@ def public_question(qid):
 def load_game(game_id):
     """Get a game row, or None if the ID is missing, badly formed, or unknown."""
     try:
-        uuid.UUID(str(game_id))
+        uuid.UUID(str(game_id))  # is it even a valid UUID?
     except ValueError:
         return None
     rows = db.table("games").select("*").eq("id", game_id).execute().data
@@ -72,7 +80,7 @@ def home():
 def start():
     # 1. Get every question ID, pick 10 different ones at random
     ids = list(all_questions().keys())
-    picked = random.sample(ids, min(10, len(ids)))
+    picked = random.sample(ids, min(QUESTIONS_PER_GAME, len(ids)))
 
     # 2. Save the new game; asked_at = "the clock starts now"
     game = db.table("games").insert({
@@ -99,13 +107,14 @@ def answer():
     if game["asked_at"] is None:
         return jsonify({"error": "This question was already answered"}), 400
 
-    choice = body.get("choice")
+    choice = body.get("choice")  # 0-3, or null if the timer ran out
     qid = game["question_ids"][game["current"]]
     q = get_question(qid)
 
+    # The SERVER measures the time, not the browser
     asked = datetime.fromisoformat(game["asked_at"])
     elapsed = (datetime.now(timezone.utc) - asked).total_seconds()
-    in_time = elapsed <= time_limit + 1.5
+    in_time = elapsed <= TIME_LIMIT + GRACE
 
     correct = in_time and type(choice) is int and choice == q["answer"]
 
@@ -113,8 +122,8 @@ def answer():
     points = 0
     if correct:
         streak += 1
-        time_left = max(0, time_limit - elapsed)
-        multiplier = 1 + 0.25 * min(streak - 1, 4)
+        time_left = max(0, TIME_LIMIT - elapsed)
+        multiplier = 1 + 0.25 * min(streak - 1, 4)  # 1, 1.25, 1.5, 1.75, 2
         points = round((100 + time_left * 10) * multiplier)
     else:
         streak = 0
@@ -128,9 +137,11 @@ def answer():
         "best_streak": max(game["best_streak"], streak),
         "correct": game["correct"] + (1 if correct else 0),
         "current": next_index,
-        "asked_at": None,
+        "asked_at": None,  # clock stopped until /api/next
         "finished": finished,
     }
+    # Only save if nobody answered this question in the meantime
+    # (stops a double-click or a script from scoring the same question twice)
     saved = (db.table("games").update(changes)
              .eq("id", game["id"]).eq("current", game["current"])
              .execute().data)
@@ -157,6 +168,8 @@ def next_question():
     if not game or game["finished"]:
         return jsonify({"error": "No such game, or it's already over"}), 400
 
+    # The clock only starts if this question hasn't been sent yet.
+    # Calling /api/next again does NOT give you a fresh 15 seconds.
     if game["asked_at"] is None:
         db.table("games").update({"asked_at": now()}).eq("id", game["id"]).execute()
 
@@ -203,13 +216,16 @@ def submit():
     game = load_game(body.get("game_id"))
     if not game or not game["finished"]:
         return jsonify({"error": "Finish the game first!"}), 400
-    
+
+    # Claim the game as submitted FIRST, but only if it wasn't already.
+    # Two requests at once can't both win this, so a score is saved once.
     claimed = (db.table("games").update({"submitted": True})
                .eq("id", game["id"]).eq("submitted", False)
                .execute().data)
     if not claimed:
         return jsonify({"error": "This score was already saved"}), 400
 
+    # The score comes from the SERVER's record of the game, never from the browser
     db.table("scores").insert({
         "name": name,
         "score": game["score"],
