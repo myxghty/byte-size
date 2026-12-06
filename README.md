@@ -15,7 +15,7 @@ The page is HTML, CSS and JavaScript. A Flask server runs the game and the quest
 ### 2. Run it locally
 ```bash
 git clone https://github.com/myxghty/byte-size.git
-cd YOUR-REPO
+cd byte-size
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
